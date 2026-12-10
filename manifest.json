@@ -1,0 +1,17 @@
+{
+  "name": "Scribe_ 스터디 플래너",
+  "short_name": "Scribe_",
+  "description": "한 달·일주일 계획과 망각곡선 복습 플래너",
+  "lang": "ko",
+  "start_url": "./#week",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1f3c88",
+  "theme_color": "#1f3c88",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
