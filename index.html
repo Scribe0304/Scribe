@@ -42,7 +42,7 @@ header{background:var(--band);color:#fff;padding:calc(18px + env(safe-area-inset
 header h1{font-size:clamp(28px,6vw,36px);margin-top:4px}
 header h1 span{background:linear-gradient(transparent 55%,var(--hl) 55%);padding:0 2px;color:#fff}
 nav{display:flex;gap:2px;margin-top:16px;overflow-x:auto}
-nav a{flex:none;padding:12px 14px;color:#dfe7ff;text-decoration:none;font-size:15px;border-radius:10px 10px 0 0;display:flex;gap:6px;align-items:center}
+nav a{flex:none;padding:12px 11px;color:#dfe7ff;text-decoration:none;font-size:15px;border-radius:10px 10px 0 0;display:flex;gap:6px;align-items:center}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:600}
 nav b{background:var(--hl);color:#1c1a05;border-radius:99px;font-size:12px;padding:0 7px;line-height:20px}
 </style>
@@ -55,6 +55,7 @@ nav b{background:var(--hl);color:#1c1a05;border-radius:99px;font-size:12px;paddi
       <a href="#month">한 달</a>
       <a href="#log">공부 기록</a>
       <a href="#review">복습 <b id="navRv" hidden></b></a>
+      <a href="#focus">집중</a>
     </nav>
   </div>
 </header>
@@ -223,6 +224,46 @@ details.add[open]>summary{margin-bottom:10px}
   <div class="card" style="margin-top:22px"><h3 style="font-size:18px">백업</h3><p class="sub" style="margin:4px 0 10px">기록은 이 휴대폰 안에만 저장돼요. 휴대폰을 바꾸거나 앱을 지우기 전에 백업 파일을 저장해 두세요.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bkOut">백업 파일 저장</button><label class="btn" style="display:inline-flex;align-items:center;flex-direction:row;font-size:16px;color:var(--ink);cursor:pointer">백업 불러오기<input type="file" id="bkIn" accept="application/json,.json" hidden></label></div></div>
   <label style="margin-top:16px">복습 간격 (공부한 날로부터 며칠째, 쉼표로)<input type="text" id="rvOffs" inputmode="numeric"></label>
 </section>
+<style>
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px;flex:none}
+.step input{text-align:center;font-size:22px;font-weight:600;min-height:48px}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:99px;font-weight:700;font-size:16px;flex:none}
+.seg{display:flex;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--bg);font-weight:600;box-shadow:0 1px 3px #0002}
+.fbar{display:flex;height:28px;border-radius:10px;overflow:hidden;background:var(--line);margin-top:10px}
+.fbar i{display:block;height:100%;transition:width .4s}
+.fnum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.fnum div{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 30%,var(--line))}
+.fnum b{display:block;font-size:22px;color:color-mix(in srgb,var(--c) 80%,var(--ink));white-space:nowrap}
+.fnum span{font-size:13px;color:var(--mute)}
+</style>
+<section id="s-focus" hidden>
+  <h2 style="font-size:26px">집중도 기록</h2>
+  <p class="sub" style="margin:4px 0 0">O는 집중한 칸, X는 집중하지 못한 칸이에요. 한 칸이 5분이에요.</p>
+  <form class="card" id="fcForm" style="margin-top:12px;display:flex;flex-direction:column;gap:12px">
+    <label>날짜<input type="date" id="fcDate"></label>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600"><span class="mk" style="background:color-mix(in srgb,#1d9a6c 18%,var(--bg));color:#1d9a6c">O</span>집중한 칸</span>
+      <div class="step"><button type="button" data-st="o:-1" aria-label="O 하나 빼기">−</button><input type="number" id="fcO" min="0" max="300" value="0" inputmode="numeric" aria-label="O 개수"><button type="button" data-st="o:1" aria-label="O 하나 더하기">+</button></div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600"><span class="mk" style="background:color-mix(in srgb,#c2331f 16%,var(--bg));color:#c2331f">X</span>집중 못 한 칸</span>
+      <div class="step"><button type="button" data-st="x:-1" aria-label="X 하나 빼기">−</button><input type="number" id="fcX" min="0" max="300" value="0" inputmode="numeric" aria-label="X 개수"><button type="button" data-st="x:1" aria-label="X 하나 더하기">+</button></div></div>
+    <div id="fcCalc" style="font-size:15px"></div>
+    <button class="btn main">저장</button>
+  </form>
+
+  <h3 style="font-size:20px;margin:22px 0 8px">집중 비율</h3>
+  <div class="seg" id="fcPer"><button type="button" data-per="day" aria-pressed="true">하루</button><button type="button" data-per="week" aria-pressed="false">일주일</button><button type="button" data-per="month" aria-pressed="false">한 달</button></div>
+  <div class="head" style="margin-top:10px"><button class="nav" data-fo="-1" aria-label="이전">‹</button><div style="text-align:center;font-weight:600" id="fcLabel"></div><button class="nav" data-fo="1" aria-label="다음">›</button></div>
+  <div class="fbar" id="fcBar" role="img"></div>
+  <div class="fnum" id="fcNum"></div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:24px 0 8px;flex-wrap:wrap"><h3 style="font-size:20px">공부 시간 추이</h3>
+    <div class="seg" id="fcRng" style="width:170px"><button type="button" data-rng="7" aria-pressed="true">일주일</button><button type="button" data-rng="30" aria-pressed="false">한 달</button></div></div>
+  <div class="legend"><span style="color:var(--pen)">━ 전체 공부 시간</span><span style="color:#1d9a6c">━ 집중한 시간</span></div>
+  <div class="fig" id="fcFig" style="min-height:240px;margin-top:6px"><svg id="fcSvg" role="img" aria-label="날짜별 공부 시간 꺾은선 그래프"></svg></div>
+  <div id="fcEmpty"></div>
+</section>
 </main>
 
 <style>
@@ -254,11 +295,11 @@ const DEF={subjects:DEFSUB,offs:[1,3,7,14,30]};
 const WAYS=['이해','암기','문제풀기','요약정리'];
 
 /* ---------- store ---------- */
-let S={settings:{...DEF},months:{},todos:{},logs:{},reviews:{}},dbCol=null,undo=null;
-const PFX={w_:'todos',l_:'logs',r_:'reviews',g_:'months'};
+let S={settings:{...DEF},months:{},todos:{},logs:{},reviews:{},focus:{}},dbCol=null,undo=null;
+const PFX={w_:'todos',l_:'logs',r_:'reviews',g_:'months',f_:'focus'};
 const LS='scribe-planner-v2';
 const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
-try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)S={settings:{...DEF,...v.settings},months:v.months||{},todos:v.todos||{},logs:v.logs||{},reviews:v.reviews||{}}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)S={settings:{...DEF,...v.settings},months:v.months||{},todos:v.todos||{},logs:v.logs||{},reviews:v.reviews||{},focus:v.focus||{}}}catch(e){}
 const setSync=t=>{$('#sync').textContent=t};
 function put(key,val){
   const p=key.slice(0,2);
@@ -287,7 +328,7 @@ function render(){
   const due=vals(S.reviews).filter(r=>r.status==='open'&&r.due<=today()).length;
   $('#navRv').hidden=!due;$('#navRv').textContent=due;
   for(const s of document.querySelectorAll('.subSel')){if(s===document.activeElement)continue;const v=s.value;s.innerHTML=subs().map(x=>`<option>${esc(x.name)}</option>`).join('');if(subs().some(x=>x.name===v))s.value=v}
-  renderWeek(due);renderMonth();renderLog();renderReview();
+  renderWeek(due);renderMonth();renderLog();renderReview();renderFocus();
 }
 
 function renderWeek(due){
@@ -394,8 +435,8 @@ const ro=new ResizeObserver(draw);ro.observe($('#cFig'));
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 /* ---------- tabs ---------- */
-const TABS=['week','month','log','review'];
-function show(t){if(!TABS.includes(t))t='week';for(const x of TABS)$('#s-'+x).hidden=x!==t;document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);if(t==='review')requestAnimationFrame(draw);scrollTo(0,0)}
+const TABS=['week','month','log','review','focus'];
+function show(t){if(!TABS.includes(t))t='week';for(const x of TABS)$('#s-'+x).hidden=x!==t;document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);if(t==='review')requestAnimationFrame(draw);if(t==='focus')requestAnimationFrame(drawFocus);scrollTo(0,0)}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 /* ---------- actions ---------- */
@@ -466,6 +507,61 @@ document.body.addEventListener('change',e=>{
   if(t.id==='rvOffs'){const v=[...new Set(t.value.split(/[,\s]+/).map(Number).filter(n=>n>0))].sort((a,b)=>a-b).slice(0,8);if(v.length)put('settings',{...S.settings,offs:v});else t.value=S.settings.offs.join(', ');return}
 });
 
+
+/* ---------- focus ---------- */
+let fcPer='day',fcOff=0,fcRng=7;
+const GRN='#1d9a6c',RED='#c2331f';
+const hmn=m=>m<60?`${m}분`:`${Math.floor(m/60)}시간${m%60?` ${m%60}분`:''}`;
+function fcRange(){const td=today();
+  if(fcPer==='day'){const d=add(td,fcOff);return{a:d,b:d,label:`${md(d)}${fcOff===0?' · 오늘':''}`}}
+  if(fcPer==='week'){const m=add(monOf(td),7*fcOff),w=weekNo(m);return{a:m,b:add(m,6),label:`${w.m}월 ${w.n}주차 (${mdS(m)}–${mdS(add(m,6))})`}}
+  const d=pd(td);d.setDate(1);d.setMonth(d.getMonth()+fcOff);const a=ymd(d),e=new Date(d.getFullYear(),d.getMonth()+1,0);return{a,b:ymd(e),label:`${d.getFullYear()}년 ${d.getMonth()+1}월`}}
+function fcCalc(){const o=Math.max(0,+$('#fcO').value||0),x=Math.max(0,+$('#fcX').value||0),t=(o+x)*5;
+  $('#fcCalc').innerHTML=t?`총 <b>${hmn(t)}</b> · 집중 <b style="color:${GRN}">${hmn(o*5)}</b> · 집중 못 함 <b style="color:${RED}">${hmn(x*5)}</b>`:'<span class="sub">O와 X 개수를 넣으면 시간이 계산돼요.</span>'}
+function fcLoad(){const r=S.focus[$('#fcDate').value];$('#fcO').value=r?r.o:0;$('#fcX').value=r?r.x:0;fcCalc()}
+function renderFocus(){
+  const g=fcRange(),rs=vals(S.focus).filter(r=>r.date>=g.a&&r.date<=g.b),o=rs.reduce((a,r)=>a+r.o,0)*5,x=rs.reduce((a,r)=>a+r.x,0)*5,t=o+x;
+  $('#fcLabel').textContent=g.label;
+  const po=t?Math.round(o/t*100):0;
+  $('#fcBar').innerHTML=t?`<i style="width:${o/t*100}%;background:${GRN}"></i><i style="width:${x/t*100}%;background:${RED}"></i>`:'';
+  $('#fcBar').setAttribute('aria-label',t?`집중 ${po}%, 집중 못 함 ${100-po}%`:'기록 없음');
+  $('#fcNum').innerHTML=t?`<div style="--c:${GRN}"><span>집중한 시간 · ${po}%</span><b>${hmn(o)}</b></div><div style="--c:${RED}"><span>집중 못 한 시간 · ${100-po}%</span><b>${hmn(x)}</b></div>`:`<p class="sub" style="grid-column:1/-1;margin:0">이 기간에 기록이 없어요.</p>`;
+  document.querySelectorAll('#fcPer button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===fcPer));
+  document.querySelectorAll('#fcRng button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rng===fcRng));
+  drawFocus();
+}
+function drawFocus(){
+  const s=$('#fcSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const td=today(),N=fcRng,days=[...Array(N)].map((_,i)=>add(td,i-N+1));
+  const tot=days.map(d=>{const r=S.focus[d];return r?(r.o+r.x)*5:0}),foc=days.map(d=>{const r=S.focus[d];return r?r.o*5:0});
+  const has=tot.some(v=>v>0);$('#fcEmpty').innerHTML=has?'':'<p class="sub">최근 기록이 없어요. 위에서 O·X 개수를 저장하면 그래프가 그려져요.</p>';
+  const cs=getComputedStyle(document.documentElement),pen=cs.getPropertyValue('--pen'),mute=cs.getPropertyValue('--mute'),line=cs.getPropertyValue('--line'),bg=cs.getPropertyValue('--bg');
+  const mx=Math.max(60,...tot),step=mx<=120?30:mx<=300?60:mx<=600?120:180,top=Math.ceil(mx/step)*step;
+  const L=48,Rm=14,Tp=24,B=28,x=i=>L+(W-L-Rm)*(N===1?0.5:i/(N-1)),y=v=>Tp+(H-Tp-B)*(1-v/top);
+  let g='';for(let v=0;v<=top;v+=step)g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="${line}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${mute}">${v%60?v+'분':v/60+'시간'}</text>`;
+  const every=N<=7?1:W<420?7:5;
+  days.forEach((d,i)=>{if((i%every===0&&N-1-i>=Math.ceil(every/2))||i===N-1){const dt=pd(d);g+=`<text x="${x(i)}" y="${H-8}" text-anchor="${i===N-1&&N>7?'end':'middle'}" font-size="11" fill="${d===td?pen:mute}" font-weight="${d===td?600:400}">${N<=7?WD[dt.getDay()]:`${dt.getMonth()+1}/${dt.getDate()}`}</text>`}});
+  const path=a=>a.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const dots=(a,c)=>a.map((v,i)=>v||N<=7?`<circle cx="${x(i)}" cy="${y(v)}" r="${N<=7?4:2.5}" fill="${c}" stroke="${bg}" stroke-width="1.5"><title>${mdS(days[i])} ${hmn(v)}</title></circle>`:'').join('');
+  g+=`<polyline points="${path(tot)}" fill="none" stroke="${pen}" stroke-width="2.5" stroke-linejoin="round"/><polyline points="${path(foc)}" fill="none" stroke="${GRN}" stroke-width="2.5" stroke-linejoin="round"/>`+dots(tot,pen)+dots(foc,GRN);
+  if(N<=7)tot.forEach((v,i)=>{if(v)g+=`<text x="${x(i)}" y="${y(v)-9}" text-anchor="middle" font-size="11" fill="${pen}" font-weight="600">${v>=60?(v/60).toFixed(v%60?1:0)+'h':v+'m'}</text>`});
+  s.innerHTML=g;
+}
+const fro=new ResizeObserver(drawFocus);fro.observe($('#fcFig'));
+$('#fcDate').value=today();fcLoad();
+$('#fcDate').addEventListener('change',fcLoad);
+['#fcO','#fcX'].forEach(q=>$(q).addEventListener('input',fcCalc));
+$('#fcForm').addEventListener('submit',e=>{e.preventDefault();blur();
+  const date=$('#fcDate').value||today(),o=Math.max(0,Math.round(+$('#fcO').value||0)),x=Math.max(0,Math.round(+$('#fcX').value||0)),old=S.focus[date];
+  put('f_'+date,o||x?{date,o,x}:null);
+  toast(o||x?`${md(date)} 저장 · 집중 ${hmn(o*5)}, 집중 못 함 ${hmn(x*5)}`:`${md(date)} 기록을 지웠어요`,()=>put('f_'+date,old||null));
+});
+document.body.addEventListener('click',e=>{const t=e.target;
+  const st=t.closest('[data-st]');if(st){const[k,d]=st.dataset.st.split(':'),inp=$(k==='o'?'#fcO':'#fcX');inp.value=Math.max(0,(+inp.value||0)+ +d);fcCalc();return}
+  const pr=t.closest('[data-per]');if(pr){fcPer=pr.dataset.per;fcOff=0;renderFocus();return}
+  const fo=t.closest('[data-fo]');if(fo){fcOff+=+fo.dataset.fo;renderFocus();return}
+  const rg=t.closest('[data-rng]');if(rg){fcRng=+rg.dataset.rng;renderFocus();return}
+});
 $('#lgDate').value=today();
 show(location.hash.slice(1));render();
 setSync('이 브라우저에 저장 중');
@@ -474,8 +570,8 @@ setSync('이 브라우저에 저장 중');
 setSync('이 휴대폰에 저장됨');
 try{navigator.storage?.persist?.()}catch(e){}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-$('#bkOut').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'scribe',v:2,at:new Date().toISOString(),data:S},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`scribe-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('백업 파일을 저장했어요')});
-$('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const v=JSON.parse(await f.text()),d=v.data||v;if(!d.logs||!d.reviews)throw 0;const old=JSON.parse(JSON.stringify(S));S={settings:{...DEF,...d.settings},months:d.months||{},todos:d.todos||{},logs:d.logs||{},reviews:d.reviews||{}};lsSave();render();toast('백업을 불러왔어요',()=>{S=old;lsSave();render()})}catch(err){toast('백업 파일을 읽을 수 없어요')}});
+$('#bkOut').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'scribe',v:3,at:new Date().toISOString(),data:S},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`scribe-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('백업 파일을 저장했어요')});
+$('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const v=JSON.parse(await f.text()),d=v.data||v;if(!d.logs||!d.reviews)throw 0;const old=JSON.parse(JSON.stringify(S));S={settings:{...DEF,...d.settings},months:d.months||{},todos:d.todos||{},logs:d.logs||{},reviews:d.reviews||{},focus:d.focus||{}};lsSave();render();toast('백업을 불러왔어요',()=>{S=old;lsSave();render()})}catch(err){toast('백업 파일을 읽을 수 없어요')}});
 }
 </script>
 </body>

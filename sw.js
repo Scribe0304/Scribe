@@ -1,5 +1,5 @@
 // Scribe_ 오프라인 캐시 — 파일을 고치면 아래 버전 숫자를 하나 올려 주세요.
-const CACHE = 'scribe-v1';
+const CACHE = 'scribe-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
